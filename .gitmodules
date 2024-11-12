@@ -1,0 +1,3 @@
+[submodule "XKCP"]
+	path = Sources/CIo/XKCP
+	url = git@github.com:XKCP/XKCP.git
