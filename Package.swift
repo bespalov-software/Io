@@ -64,8 +64,8 @@ let package = Package(
                     "-Xcc", "-fomit-frame-pointer", 
                     "-Xcc", "-O2", 
                     "-Xcc", "-g0", 
-                    // "-Xcc", "-march=native", 
-                    // "-Xcc", "-mtune=native"
+                    "-Xcc", "-march=native", 
+                    "-Xcc", "-mtune=native"
                 ])
             ]
         )

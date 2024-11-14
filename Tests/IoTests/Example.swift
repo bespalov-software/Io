@@ -6,17 +6,19 @@
 //
 
 import Foundation
+import Io
 import CIo
 
-func exampleIO() {
+// 0x06 = FIPS202; 0x01 = original Keccak
+func exampleCIO(delimiter: UInt8 = 0x01) {
     // input message
     let inputStr = "The random message to hash"
-    let cString = inputStr.cString(using: .utf8)!
-    
+    let cString = Array(inputStr.data(using: .utf8)!)
+
     let outputByteLen = 32;
     var output = [UInt8](repeating: 0, count: outputByteLen)
 
-    let result = SHA3_256(&output, cString, cString.count);
+    let result = KeccakWidth1600_Sponge(1088, 512, cString, cString.count, delimiter, &output, 256/8);
 
     guard result == 0 else {
         fatalError("SHA3_256 failed")
@@ -25,7 +27,14 @@ func exampleIO() {
     print(hexadec(data: output))
 }
 
-func exampleChunkedIO() {
+func exampleIo() throws {
+    let inputStr = "The random message to hash"
+    let hash = try keccak256(Array(inputStr.data(using: .utf8)!))
+    print(hexadec(data: hash))
+}
+
+// delimiter: 0x06 = FIPS202; 0x01 = Original Keccak
+func exampleChunkedCIO(delimiter: UInt8 = 0x01) {
     let inputChunksCount = 4;
     let inputChunks = [
         "Hello, ",
@@ -33,13 +42,13 @@ func exampleChunkedIO() {
         "my custom ",
         "message!"
     ]
-    var inputChunksCStrings = inputChunks.map { $0.cString(using: .utf8)! }
+    let inputChunksCStrings = inputChunks.map { Array($0.data(using: .utf8)!) }
 
     var hi = Keccak_HashInstance()
     var result: HashReturn
 
     // initialize the hash instance
-    result = Keccak_HashInitialize(&hi, 1088,  512, 256, 0x06)
+    result = Keccak_HashInitialize(&hi, 1088,  512, 256, delimiter)
 
     guard result == KECCAK_SUCCESS else {
         fatalError("Keccak_HashInitialize_SHA3_256 failed")
@@ -62,6 +71,21 @@ func exampleChunkedIO() {
     }
 
     print(hexadec(data: output))
+}
+
+func exampleChunkedIo() throws {
+    let inputChunks = [
+        "Hello, ",
+        "this is ",
+        "my custom ",
+        "message!"
+    ]
+    var hasher = try Keccak256Hasher()
+    for chunk in inputChunks {
+        try hasher.combine(chunk)
+    }
+    let hash = try hasher.finalize()
+    print(hexadec(data: hash))
 }
 
 func hexadec(data: [UInt8]) -> String {
