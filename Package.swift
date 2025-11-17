@@ -54,9 +54,9 @@ let package = Package(
                 // K1600-compact
                 "./XKCP/lib/low/KeccakP-1600/compact/KeccakP-1600-compact64.c",
 
-                // Xoodoo-plain-ua
-                "./XKCP/lib/low/Xoodoo/plain/Xoodoo-optimized.c",
-                "./XKCP/lib/low/Xoodoo/plain/Xoodyak-full-blocks.c",
+                // Xoodoo-plain
+                "./XKCP/lib/low/Xoodoo/plain/Xoodoo-plain.c",
+                "./XKCP/lib/low/Xoodoo/plain/Xoodyak-plain.c",
             ],
             // Needed headers:
             // KeccakHash.h

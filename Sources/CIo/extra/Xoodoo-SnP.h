@@ -17,44 +17,36 @@ http://creativecommons.org/publicdomain/zero/1.0/
 #ifndef _Xoodoo_SnP_h_
 #define _Xoodoo_SnP_h_
 
-#include <stddef.h>
-#include <stdint.h>
+#include "Xoodoo-plain.h"
 
 /** For the documentation, see SnP-documentation.h.
  */
 
-typedef struct {
-    uint32_t A[12];
-} Xoodoo_plain32_state;
-
 typedef Xoodoo_plain32_state Xoodoo_state;
 
-#define Xoodoo_implementation      "32-bit optimized implementation"
-#define Xoodoo_HasNround
+#define Xoodoo_GetImplementation                    Xoodoo_plain_GetImplementation
+#define Xoodoo_GetFeatures                          Xoodoo_plain_GetFeatures
+#define Xoodoo_StaticInitialize                     Xoodoo_plain_StaticInitialize
+#define Xoodoo_Initialize                           Xoodoo_plain_Initialize
+#define Xoodoo_AddByte                              Xoodoo_plain_AddByte
+#define Xoodoo_AddBytes                             Xoodoo_plain_AddBytes
+#define Xoodoo_OverwriteBytes                       Xoodoo_plain_OverwriteBytes
+#define Xoodoo_OverwriteWithZeroes                  Xoodoo_plain_OverwriteWithZeroes
+#define Xoodoo_Permute_Nrounds                      Xoodoo_plain_Permute_Nrounds
+#define Xoodoo_Permute_6rounds                      Xoodoo_plain_Permute_6rounds
+#define Xoodoo_Permute_12rounds                     Xoodoo_plain_Permute_12rounds
+#define Xoodoo_ExtractBytes                         Xoodoo_plain_ExtractBytes
+#define Xoodoo_ExtractAndAddBytes                   Xoodoo_plain_ExtractAndAddBytes
 
-#define Xoodoo_StaticInitialize()
-void Xoodoo_Initialize(Xoodoo_plain32_state *state);
-#define Xoodoo_AddByte(argS, argData, argOffset)    ((uint8_t*)argS)[argOffset] ^= (argData)
-void Xoodoo_AddBytes(Xoodoo_plain32_state *state, const uint8_t *data, unsigned int offset, unsigned int length);
-void Xoodoo_OverwriteBytes(Xoodoo_plain32_state *state, const uint8_t *data, unsigned int offset, unsigned int length);
-void Xoodoo_OverwriteWithZeroes(Xoodoo_plain32_state *state, unsigned int byteCount);
-void Xoodoo_Permute_Nrounds(Xoodoo_plain32_state *state, unsigned int nrounds);
-void Xoodoo_Permute_6rounds(Xoodoo_plain32_state *state);
-void Xoodoo_Permute_12rounds(Xoodoo_plain32_state *state);
-void Xoodoo_ExtractBytes(const Xoodoo_plain32_state *state, uint8_t *data, unsigned int offset, unsigned int length);
-void Xoodoo_ExtractAndAddBytes(const Xoodoo_plain32_state *state, const uint8_t *input, uint8_t *output, unsigned int offset, unsigned int length);
+#define Xoofff_AddIs(...)
+#define Xoofff_CompressFastLoop(...)                0
+#define Xoofff_ExpandFastLoop(...)                  0
 
-//#define Xoodoo_FastXoofff_supported
-//void Xoofff_AddIs( uint8_t *output, const uint8_t *input, size_t bitLen);
-//size_t Xoofff_CompressFastLoop(uint8_t *k, uint8_t *xAccu, const uint8_t *input, size_t length);
-//size_t Xoofff_ExpandFastLoop(uint8_t *yAccu, const uint8_t *kRoll, uint8_t *output, size_t length);
-
-#define CyclistFullBlocks_supported
-size_t Xoodyak_AbsorbKeyedFullBlocks(Xoodoo_plain32_state *state, const uint8_t *X, size_t XLen);
-size_t Xoodyak_AbsorbHashFullBlocks(Xoodoo_plain32_state *state, const uint8_t *X, size_t XLen);
-size_t Xoodyak_SqueezeHashFullBlocks(Xoodoo_plain32_state *state, uint8_t *Y, size_t YLen);
-size_t Xoodyak_SqueezeKeyedFullBlocks(Xoodoo_plain32_state *state, uint8_t *Y, size_t YLen);
-size_t Xoodyak_EncryptFullBlocks(Xoodoo_plain32_state *state, const uint8_t *I, uint8_t *O, size_t IOLen);
-size_t Xoodyak_DecryptFullBlocks(Xoodoo_plain32_state *state, const uint8_t *I, uint8_t *O, size_t IOLen);
+#define Xoodyak_AbsorbKeyedFullBlocks               Xoodyak_plain_AbsorbKeyedFullBlocks
+#define Xoodyak_AbsorbHashFullBlocks                Xoodyak_plain_AbsorbHashFullBlocks
+#define Xoodyak_SqueezeHashFullBlocks               Xoodyak_plain_SqueezeHashFullBlocks
+#define Xoodyak_SqueezeKeyedFullBlocks              Xoodyak_plain_SqueezeKeyedFullBlocks
+#define Xoodyak_EncryptFullBlocks                   Xoodyak_plain_EncryptFullBlocks
+#define Xoodyak_DecryptFullBlocks                   Xoodyak_plain_DecryptFullBlocks
 
 #endif
