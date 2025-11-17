@@ -8,12 +8,12 @@ public enum IoError: Error {
     case hasherFinalizeError
 }
 
-public enum KeccakVersion: UInt8 {
-    // Original Keccak
-    case keccak = 0x01
-    // FIPS 202 standard
-    case fips202 = 0x06
-}
+/// The suffix of the Keccak algorithm
+public typealias KeccakSuffix = UInt8
+/// Original Keccak version
+public let KeccakSuffixKeccak: KeccakSuffix = 0x01
+/// FIPS 202 standard version
+public let KeccakSuffixFips202: KeccakSuffix = 0x06
 
 /// Hashes the input using the SHA3-256 Keccak algorithm.
 ///
@@ -22,31 +22,32 @@ public enum KeccakVersion: UInt8 {
 ///
 /// - Parameters:
 ///   - input: The input bytes to hash. Must be a valid array of bytes.
-///   - version: The version of the Keccak algorithm to use. Defaults to
-/// .keccak.
+///   - suffix: The version of the Keccak algorithm to use. Defaults to
+/// KeccakSuffixKeccak.
 /// - Returns: A 32-byte array containing the SHA3-256 hash of the input.
 /// - Throws: IoError.hashError if the hashing operation fails.
 /// - Guarantees:
 ///   - Always return exactly 32 bytes when successful
 ///   - Produce the same output for the same input
 ///   - Follow the FIPS 202 standard for SHA3-256 or Original Keccak (depending
-/// on the `version`
+/// on the `suffix`
 ///   - Preserve the input array unchanged
 public func keccak256(
     _ input: [UInt8],
-    version: KeccakVersion = .keccak
+    suffix: KeccakSuffix = KeccakSuffixKeccak
 ) throws -> [UInt8] {
     var output = [UInt8](repeating: 0, count: 32)
+    let SUCCESS = 0
     let result = KeccakWidth1600_Sponge(
-        1088,
-        512,
+        1088, // rate
+        512, // capacity
         input,
         input.count,
-        version.rawValue,
+        suffix,
         &output,
-        256 / 8
+        32 // outputByteLen
     )
-    guard result == 0 else {
+    guard result == SUCCESS else {
         throw IoError.hashError
     }
     return output
@@ -63,14 +64,14 @@ public struct Keccak256Hasher {
     /// Initializes the hasher.
     ///
     /// - Throws: IoError.hasherInitError if the hasher initialization fails.
-    public init(version: KeccakVersion = .keccak) throws {
+    public init(suffix: KeccakSuffix = KeccakSuffixKeccak) throws {
         instance = Keccak_HashInstance()
         let result = Keccak_HashInitialize(
             &instance,
-            1088,
-            512,
-            256,
-            version.rawValue
+            1088, // rate
+            512, // capacity
+            256, // hashbitlen
+            suffix
         )
         guard result == KECCAK_SUCCESS else {
             throw IoError.hasherInitError
